@@ -8,7 +8,7 @@ interface CFRequest extends Request {
   };
 }
 
-export const onRequestGet: PagesFunction = async ({ request }) => {
+export async function onRequestGet({ request }: { request: Request }) {
   const cf = (request as CFRequest).cf;
   const continent = cf?.continent ?? '';
   const zone: 'africa' | 'europe' = continent === 'AF' ? 'africa' : 'europe';
