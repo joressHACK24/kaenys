@@ -41,10 +41,9 @@ const jsonLd = [{
     <a class="back small" href={routes.work[lang]}><Icon name="chevron" size={14} class="flip" /> {t('work.back')}</a>
     <div class="ph-grid">
       <div>
-        <p class="eyebrow in">{cats}</p>
-        <h1 class="t-1 in" style="--d:.08s">{p.client}</h1>
-        <p class="lead in" style="--d:.16s">{p.description[lang]}</p>
-        {!p.authorized && <p class="in" style="--d:.2s"><span class="badge">{t('work.pending')}</span></p>}
+        <h1 class="t-1">{p.client}</h1>
+        <p class="lead">{p.description[lang]}</p>
+        {!p.authorized && <p><span class="badge">{t('work.pending')}</span></p>}
       </div>
       <dl class="meta in" style="--d:.24s">
         <div><dt>{t('work.sector')}</dt><dd>{p.sector[lang]}</dd></div>
@@ -171,10 +170,11 @@ const jsonLd = [{
 
   .gallery-section { padding-bottom: var(--section-pad); }
   .video { margin-bottom: 24px; }
-  .masonry { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: 20px; }
-  @media (min-width: 640px) { .masonry { columns: 2; } }
-  @media (min-width: 1100px) { .masonry { columns: 3; } }
-  .masonry li { break-inside: avoid; margin-bottom: 20px; }
+  .masonry { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: 16px; }
+  @media (min-width: 520px) { .masonry { columns: 2; } }
+  @media (min-width: 800px) { .masonry { columns: 3; } }
+  @media (min-width: 1100px) { .masonry { columns: 4; column-gap: 20px; } }
+  .masonry li { break-inside: avoid; margin-bottom: 16px; }
   .shot {
     display: block;
     width: 100%;
@@ -189,8 +189,7 @@ const jsonLd = [{
   .shot:hover :global(img) { transform: scale(1.03); }
 
   .lightbox {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
     height: 100dvh;
     max-width: none;
     max-height: none;
@@ -203,16 +202,16 @@ const jsonLd = [{
   .lightbox[open] { display: grid; place-items: center; }
   .lightbox::backdrop { background: transparent; }
   .lightbox img {
-    max-width: calc(100vw - 32px);
+    max-width: calc(100% - 32px);
     max-height: calc(100dvh - 120px);
     width: auto;
     height: auto;
     object-fit: contain;
     border-radius: var(--radius-sm);
   }
-  .lightbox img:global(.lb-in) { animation: lb 0.5s var(--ease); }
+  .lightbox img:global(.lb-in) { animation: lb 0.45s var(--ease); }
   @keyframes lb { from { opacity: 0; transform: scale(0.97); } }
-  .lb-count { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; margin: 0; font-size: 0.875rem; color: rgba(255, 255, 255, 0.72); }
+  .lb-count { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; margin: 0; font-size: 0.875rem; color: var(--ink-on-dark-muted); }
   .lb-btn {
     position: absolute;
     display: grid;
@@ -220,13 +219,13 @@ const jsonLd = [{
     width: 48px;
     height: 48px;
     border: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-pill);
+    background: var(--surface-glass-btn);
     color: var(--white);
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s var(--ease);
   }
-  .lb-btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .lb-btn:hover { background: var(--surface-glass-btn-hover); }
   .lb-btn[hidden] { display: none; }
   .lb-close { top: 16px; right: 16px; }
   .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
@@ -234,6 +233,6 @@ const jsonLd = [{
   @media (max-width: 639px) { .lb-prev, .lb-next { top: auto; bottom: 12px; transform: none; } }
 
   .more-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(32px, 5vw, 56px); }
-  .more { display: grid; gap: 40px 24px; }
-  @media (min-width: 720px) { .more { grid-template-columns: 1fr 1fr; } }
+  .more { display: grid; gap: 32px 20px; }
+  @media (min-width: 640px) { .more { grid-template-columns: repeat(auto-fill, minmax(220px, 268px)); } }
 </style>

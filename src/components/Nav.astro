@@ -22,7 +22,7 @@ const other = otherLang(lang);
 <header class="nav" data-nav>
   <div class="nav-inner container">
     <a href={routes.home[lang]} class="nav-logo" aria-label="Kaenys, accueil">
-      <Logo tone="light" />
+      <Logo tone="dark" />
     </a>
 
     <nav class="nav-links" aria-label="Navigation principale">
@@ -42,7 +42,7 @@ const other = otherLang(lang);
       <a class="nav-cta" href={routes.contact[lang]}>{t('nav.quote')}</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-nav-toggle>
         <span class="sr-only" data-label-open>{t('nav.menu')}</span>
-        <span class="bars" aria-hidden="true"><span></span><span></span></span>
+        <span class="bars" aria-hidden="true"><span class="bar-top"></span><span class="bar-bot"></span></span>
       </button>
     </div>
   </div>
@@ -57,7 +57,7 @@ const other = otherLang(lang);
         ))}
       </ul>
       <div class="mobile-foot" style={`--i:${links.length}`}>
-        <a class="btn btn-light btn-lg" href={routes.contact[lang]}>{t('nav.quote')}</a>
+        <a class="btn btn-primary btn-lg" href={routes.contact[lang]}>{t('nav.quote')}</a>
         <a class="mobile-lang" href={altHref} hreflang={other} lang={other}>
           <Icon name="globe" size={20} /> {t('nav.switch')}
         </a>
@@ -80,14 +80,22 @@ const other = otherLang(lang);
       requestAnimationFrame(() => menu.classList.add('is-visible'));
     } else {
       menu.classList.remove('is-visible');
-      setTimeout(() => { if (!nav.classList.contains('is-open')) menu.hidden = true; }, 350);
+      setTimeout(() => {
+        if (!nav.classList.contains('is-open')) menu.hidden = true;
+      }, 320);
     }
   };
 
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); toggle.focus(); } });
-  window.matchMedia('(min-width: 960px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
-
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 960px)').addEventListener('change', (e) => {
+    if (e.matches) setOpen(false);
+  });
 </script>
 
 <style>
@@ -96,38 +104,65 @@ const other = otherLang(lang);
     top: 0;
     z-index: 50;
     height: var(--nav-h);
-    background: rgba(0, 49, 82, 0.86);
+    background: var(--surface-nav);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
-    color: var(--white);
-    transition: background-color 0.3s var(--ease);
+    border-bottom: 1px solid var(--line);
+    color: var(--night);
+    transition: background-color 0.25s var(--ease);
   }
-  .nav.is-open { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav.is-open {
+    background: var(--white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 
   .nav-inner {
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 24px;
   }
 
-  .nav-logo { display: flex; align-items: center; height: 24px; flex-shrink: 0; }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    flex-shrink: 0;
+  }
 
-  .nav-links { display: none; }
-  .nav-links ul { display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0; }
+  .nav-links {
+    display: none;
+  }
+  .nav-links ul {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
   .nav-links a {
     font-size: 0.875rem;
     font-weight: 400;
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--muted);
     text-decoration: none;
-    padding: 0.5rem 0;
-    transition: color 0.2s;
+    padding: 8px 0;
+    transition: color 0.2s var(--ease);
   }
-  .nav-links a:hover, .nav-links a[aria-current='page'] { color: var(--white); }
-  .nav-links a[aria-current='page'] { font-weight: 500; }
+  .nav-links a:hover,
+  .nav-links a[aria-current='page'] {
+    color: var(--night);
+  }
+  .nav-links a[aria-current='page'] {
+    font-weight: 500;
+  }
 
-  .nav-end { display: flex; align-items: center; gap: 0.5rem; }
+  .nav-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
   .nav-lang {
     display: inline-flex;
@@ -135,97 +170,146 @@ const other = otherLang(lang);
     justify-content: center;
     min-width: 44px;
     height: 44px;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    letter-spacing: 0.04em;
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--muted);
     text-decoration: none;
+    transition: color 0.2s var(--ease);
   }
-  .nav-lang:hover { color: var(--white); }
+  .nav-lang:hover {
+    color: var(--night);
+  }
 
   .nav-cta {
     display: none;
     align-items: center;
     height: 32px;
-    padding: 0 14px;
-    border-radius: 8px;
-    background: var(--white);
-    color: var(--night);
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--night);
+    color: var(--white);
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
-    transition: background-color 0.2s;
+    transition: background-color 0.22s var(--ease), transform 0.2s var(--ease);
   }
-  .nav-cta:hover { background: var(--sky); }
+  .nav-cta:hover {
+    background: var(--blue);
+  }
+  .nav-cta:active {
+    transform: scale(0.97);
+  }
 
   .nav-toggle {
     width: 44px;
     height: 44px;
-    margin-right: -10px;
+    margin-right: -8px;
     background: none;
     border: 0;
     cursor: pointer;
     display: grid;
     place-items: center;
   }
-  .bars { position: relative; width: 18px; height: 10px; display: block; }
+  .bars {
+    position: relative;
+    width: 18px;
+    height: 12px;
+    display: block;
+  }
   .bars span {
     position: absolute;
     left: 0;
+    top: 5px;
     width: 100%;
     height: 1.5px;
     border-radius: 2px;
-    background: var(--white);
-    transition: transform 0.35s var(--ease), top 0.35s var(--ease);
+    background: var(--night);
+    transition: transform 0.3s var(--ease);
   }
-  .bars span:first-child { top: 0; }
-  .bars span:last-child { top: calc(100% - 1.5px); }
-  .is-open .bars span:first-child { top: calc(50% - 0.75px); transform: rotate(45deg); }
-  .is-open .bars span:last-child { top: calc(50% - 0.75px); transform: rotate(-45deg); }
+  .bar-top {
+    transform: translateY(-4px);
+  }
+  .bar-bot {
+    transform: translateY(4px);
+  }
+  .is-open .bar-top {
+    transform: translateY(0) rotate(45deg);
+  }
+  .is-open .bar-bot {
+    transform: translateY(0) rotate(-45deg);
+  }
 
   .mobile-menu {
     position: fixed;
     inset: var(--nav-h) 0 0 0;
-    background: var(--night);
+    background: var(--white);
     overflow-y: auto;
     opacity: 0;
-    transition: opacity 0.3s var(--ease);
+    transition: opacity 0.28s var(--ease);
   }
-  .mobile-menu.is-visible { opacity: 1; }
-  .mobile-menu ul { list-style: none; margin: 0; padding: 1.5rem 0 0; }
-  .mobile-menu li, .mobile-foot {
+  .mobile-menu.is-visible {
+    opacity: 1;
+  }
+  .mobile-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 24px 0 0;
+  }
+  .mobile-menu li,
+  .mobile-foot {
     opacity: 0;
-    transform: translateY(-8px);
-    transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
-    transition-delay: calc(var(--i) * 40ms + 60ms);
+    transform: translate3d(0, -8px, 0);
+    transition: opacity 0.36s var(--ease), transform 0.36s var(--ease);
+    transition-delay: calc(var(--i) * 35ms + 40ms);
   }
-  .mobile-menu.is-visible li, .mobile-menu.is-visible .mobile-foot { opacity: 1; transform: none; }
+  .mobile-menu.is-visible li,
+  .mobile-menu.is-visible .mobile-foot {
+    opacity: 1;
+    transform: none;
+  }
   .mobile-menu li a {
     display: block;
-    padding: 0.55rem 0;
+    padding: 8px 0;
     font-family: var(--font-display);
-    font-size: 1.875rem;
+    font-size: 1.75rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--white);
+    letter-spacing: -0.025em;
+    color: var(--night);
     text-decoration: none;
   }
-  .mobile-menu li a[aria-current='page'] { color: var(--sky); }
-  .mobile-foot { display: grid; gap: 1rem; padding: 2rem 0 3rem; justify-items: start; }
+  .mobile-menu li a[aria-current='page'] {
+    color: var(--blue);
+  }
+  .mobile-foot {
+    display: grid;
+    gap: 16px;
+    padding: 32px 0 48px;
+    justify-items: start;
+  }
   .mobile-lang {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     min-height: 44px;
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--muted);
     text-decoration: none;
   }
 
   @media (min-width: 960px) {
-    .nav-links { display: block; }
-    .nav-cta { display: inline-flex; }
-    .nav-toggle, .mobile-menu { display: none; }
+    .nav-links {
+      display: block;
+    }
+    .nav-cta {
+      display: inline-flex;
+    }
+    .nav-toggle,
+    .mobile-menu {
+      display: none;
+    }
   }
 
-  :global(html.menu-open) { overflow: hidden; }
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
 </style>

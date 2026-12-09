@@ -44,7 +44,7 @@ const org = {
   telephone: SITE.phone,
   areaServed: ['Cameroun', 'Diaspora en Europe'],
   address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressCountry: SITE.country },
-  sameAs: Object.values(SITE.social),
+  sameAs: Object.values(SITE.social).filter(Boolean),
 };
 ---
 <!doctype html>
@@ -88,6 +88,8 @@ const org = {
 
     <script>
       import '../scripts/reveal';
+      import { initGeoPricing } from '../scripts/geoPrice';
+      initGeoPricing();
     </script>
     {SITE.cfAnalyticsToken && (
       <script
@@ -101,6 +103,10 @@ const org = {
 </html>
 
 <style>
+  html,
+  body {
+    overflow-x: clip;
+  }
   .progress {
     position: fixed;
     top: var(--nav-h);
@@ -113,8 +119,24 @@ const org = {
   .progress span {
     display: block;
     height: 100%;
-    background: var(--sky);
+    background: var(--blue);
     transform: scaleX(0);
     transform-origin: left;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress span {
+        animation: progress-grow linear both;
+        animation-timeline: scroll(root);
+      }
+      @keyframes progress-grow {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+    }
   }
 </style>

@@ -1,73 +1,196 @@
 ---
-// Mur d'affiches : deux rangées de réalisations qui défilent en sens inverse.
+// Galerie horizontale fluide façon Apple (scroll-snap + flèches de navigation).
 import WorkImage from './WorkImage.astro';
-import { projects, featuredProjects, projectPath } from '../data/projects';
-import type { Lang } from '../i18n/ui';
+import Icon from './Icon.astro';
+import { projects, featuredProjects, projectPath, categories } from '../data/projects';
+import { useT, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const t = useT(lang);
 
 const ordered = [...featuredProjects, ...projects.filter((p) => !p.featured)];
-const covers = ordered.map((p) => ({ p, img: p.images.find((i) => i.file === p.cover) ?? p.images[0] }));
-const extras = ordered.flatMap((p) => p.images.filter((i) => i.file !== p.cover).slice(0, 2).map((img) => ({ p, img })));
-const rows = [covers, extras.length >= 4 ? extras : [...covers].reverse()];
+const items = ordered.map((p) => ({
+  p,
+  img: p.images.find((i) => i.file === p.cover) ?? p.images[0],
+  cat: p.categories.map((c) => categories[c][lang]).join(', '),
+}));
 ---
-{projects.length > 0 && (
-  <div class="strip" data-strip>
-    {rows.map((row, r) => (
-      <div class:list={['strip-row', { reverse: r === 1 }]}>
-        <div class="strip-track" style={`--dur:${row.length * 6}s`}>
-          {[0, 1].map((copy) => (
-            <ul class="strip-group" aria-hidden={copy === 1 ? 'true' : undefined}>
-              {row.map(({ p, img }) => (
-                <li>
-                  <a href={projectPath(p, lang)} tabindex={copy === 1 ? -1 : undefined} aria-label={copy === 1 ? undefined : p.client}>
-                    <WorkImage file={img.file} alt={copy === 1 ? '' : img.alt[lang]} sizes="(min-width: 960px) 300px, 210px" widths={[300, 600]} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-    ))}
+{items.length > 0 && (
+  <div class="gallery" data-gallery>
+    <div class="gallery-rail" data-gallery-rail tabindex="0" aria-label={t('home.work.eyebrow')}>
+      <ul class="gallery-list">
+        {items.map(({ p, img, cat }, idx) => (
+          <li class="gallery-item">
+            <a class="gcard" href={projectPath(p, lang)}>
+              <div class="gcard-frame">
+                <WorkImage
+                  file={img.file}
+                  alt={img.alt[lang]}
+                  sizes="(min-width: 960px) 248px, 56vw"
+                  widths={[240, 480]}
+                  eager={idx < 4}
+                />
+              </div>
+              <div class="gcard-meta">
+                <span class="gcard-cat">{cat}</span>
+                <span class="gcard-title">{p.client}</span>
+                <span class="gcard-sector">{p.sector[lang]}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="container gallery-controls" data-gallery-controls>
+      <button type="button" class="gbtn" data-gallery-prev aria-label={t('work.prev')}>
+        <Icon name="arrow" size={18} />
+      </button>
+      <button type="button" class="gbtn" data-gallery-next aria-label={t('work.next')}>
+        <Icon name="arrow" size={18} />
+      </button>
+    </div>
   </div>
 )}
 
 <script>
-  // Charge toutes les affiches dès que le mur approche : sinon celles qui arrivent par le côté apparaîtraient vides.
-  const strip = document.querySelector<HTMLElement>('[data-strip]');
-  if (strip && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      strip.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = 'eager'));
-      io.disconnect();
-    }, { rootMargin: '400px 0px' });
-    io.observe(strip);
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const rail = gallery?.querySelector<HTMLElement>('[data-gallery-rail]');
+  const prev = gallery?.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+  const next = gallery?.querySelector<HTMLButtonElement>('[data-gallery-next]');
+  if (rail && prev && next) {
+    const step = () => Math.max(300, Math.round(rail.clientWidth * 0.72));
+    const sync = () => {
+      const atStart = rail.scrollLeft <= 4;
+      const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4;
+      prev.disabled = atStart;
+      next.disabled = atEnd;
+    };
+    prev.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: 'smooth' }));
+    rail.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
   }
 </script>
 
 <style>
-  .strip { display: grid; gap: 16px; overflow: hidden; padding: 4px 0; }
-  .strip-track { display: flex; width: max-content; animation: strip var(--dur, 60s) linear infinite; }
-  .reverse .strip-track { animation-direction: reverse; }
-  .strip:hover .strip-track { animation-play-state: paused; }
-  .strip-group { display: flex; gap: 16px; padding-right: 16px; list-style: none; margin: 0; }
-  .strip-group li { flex-shrink: 0; }
-  .strip a {
-    display: block;
-    height: clamp(210px, 26vw, 320px);
+  .gallery-rail {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2));
+    scrollbar-width: none;
+    padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2));
+    padding-bottom: 16px;
+  }
+  .gallery-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-list {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: max-content;
+  }
+
+  .gallery-item {
+    scroll-snap-align: start;
+    width: clamp(204px, 56vw, 248px);
+    flex-shrink: 0;
+  }
+
+  .gcard {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--white);
+  }
+
+  .gcard-frame {
+    aspect-ratio: 4 / 5;
     border-radius: var(--radius);
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.06);
-    transition: transform 0.5s var(--ease);
+    background: var(--surface-card-dark);
+    border: 1px solid var(--line-on-dark);
   }
-  .strip a:hover { transform: translateY(-6px) scale(1.02); }
-  .strip :global(img) { height: 100%; width: auto; display: block; }
-  @keyframes strip { to { transform: translate3d(-50%, 0, 0); } }
 
-  @media (prefers-reduced-motion: reduce) {
-    .strip-row { overflow-x: auto; }
-    .strip-track { animation: none; }
+  .gcard-frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 0.7s var(--ease);
+  }
+  .gcard:hover .gcard-frame :global(img) {
+    transform: scale(1.04);
+  }
+
+  .gcard-meta {
+    display: grid;
+    gap: 4px;
+    padding: 16px 4px 0;
+  }
+
+  .gcard-cat {
+    font-size: 0.8125rem;
+    color: var(--sky);
+  }
+
+  .gcard-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--white);
+  }
+  .gcard:hover .gcard-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .gcard-sector {
+    font-size: 0.8125rem;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .gallery-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .gbtn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-on-dark-strong);
+    background: var(--surface-glass-btn);
+    color: var(--white);
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease), transform 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .gbtn:hover:not(:disabled) {
+    background: var(--surface-glass-btn-hover);
+    border-color: var(--sky);
+  }
+  .gbtn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .gbtn:disabled {
+    background: var(--surface-card-dark);
+    color: var(--ink-on-dark-subtle);
+    border-color: var(--line-on-dark);
+    cursor: not-allowed;
+  }
+  [data-gallery-prev] :global(svg) {
+    transform: rotate(180deg);
   }
 </style>

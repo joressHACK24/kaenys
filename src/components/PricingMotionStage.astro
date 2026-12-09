@@ -1,0 +1,236 @@
+---
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    aria: 'Animation : comment se construit votre tarif — brief de 30 minutes, devis détaillé sous 48 h, prix fixe sans surprise',
+    steps: [
+      { num: '01', title: 'Brief', meta: '15 min · gratuit' },
+      { num: '02', title: 'Devis détaillé', meta: 'Sous 48 h ouvrées' },
+      { num: '03', title: 'Prix fixe', meta: 'Zéro coût caché' },
+    ],
+  },
+  en: {
+    aria: 'Animation: how your quote works — 30-minute brief, detailed quote within 48 hours, fixed price with no surprises',
+    steps: [
+      { num: '01', title: 'Brief', meta: '15 min · free' },
+      { num: '02', title: 'Detailed quote', meta: 'Within 48 hours' },
+      { num: '03', title: 'Fixed price', meta: 'Zero hidden fees' },
+    ],
+  },
+}[lang];
+---
+<div class="container motion-wrap">
+  <figure class="pricing-stage bg-night" role="img" aria-label={copy.aria}>
+    <!-- Flux lumineux vectoriel synchronisé -->
+    <svg class="rail-svg" viewBox="0 0 1000 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <line class="rail-base" x1="167" y1="60" x2="833" y2="60" />
+      <line class="rail-beam" x1="167" y1="60" x2="833" y2="60" />
+    </svg>
+
+    <ol class="pflow">
+      {copy.steps.map((s, i) => (
+        <li class={`pflow-step step-${i + 1}`}>
+          <span class="pflow-orb" aria-hidden="true">
+            {i === 0 && (
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle class="ic-ring" cx="20" cy="20" r="14" />
+                <path class="ic-stroke" d="M13 20c0-3.9 3.1-7 7-7s7 3.1 7 7-3.1 7-7 7h-6l2-2.6" />
+              </svg>
+            )}
+            {i === 1 && (
+              <svg viewBox="0 0 40 40" fill="none">
+                <rect class="ic-box" x="12" y="10" width="16" height="20" rx="3" />
+                <line class="ic-line l1" x1="16" y1="16" x2="24" y2="16" />
+                <line class="ic-line l2" x1="16" y1="20" x2="24" y2="20" />
+                <line class="ic-line l3" x1="16" y1="24" x2="21" y2="24" />
+              </svg>
+            )}
+            {i === 2 && (
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle class="ic-ring" cx="20" cy="20" r="13" />
+                <path class="ic-check" d="M14 20.5l4 4 8.5-9" />
+              </svg>
+            )}
+          </span>
+          <span class="pflow-num">{s.num}</span>
+          <span class="pflow-title">{s.title}</span>
+          <span class="pflow-meta">{s.meta}</span>
+        </li>
+      ))}
+    </ol>
+  </figure>
+</div>
+
+<style>
+  .motion-wrap {
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  .pricing-stage {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    padding: clamp(28px, 4vw, 44px) clamp(20px, 4vw, 48px);
+    box-shadow: var(--shadow-stage);
+    border: 1px solid var(--line-on-dark);
+  }
+
+  .rail-svg {
+    display: none;
+  }
+
+  @media (min-width: 760px) {
+    .rail-svg {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 12px;
+      width: 100%;
+      height: 120px;
+      pointer-events: none;
+    }
+  }
+
+  .rail-base {
+    stroke: var(--line-on-dark);
+    stroke-width: 1.5;
+  }
+  .rail-beam {
+    stroke: var(--sky);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 120 720;
+    animation: pricing-beam 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes pricing-beam {
+    from { stroke-dashoffset: 840; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .pflow {
+    position: relative;
+    z-index: 2;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 28px;
+  }
+
+  @media (min-width: 760px) {
+    .pflow {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .pflow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .pflow-orb {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--night-deep);
+    border: 1px solid var(--line-on-dark-strong);
+    box-shadow: 0 0 0 8px var(--sky-faint);
+    animation: orb-activate 5.4s var(--ease) infinite;
+  }
+  .step-2 .pflow-orb { animation-delay: 1.6s; }
+  .step-3 .pflow-orb { animation-delay: 3.2s; }
+
+  @keyframes orb-activate {
+    0%, 100% {
+      transform: scale(1);
+      border-color: var(--line-on-dark-strong);
+    }
+    18%, 34% {
+      transform: scale(1.09);
+      border-color: var(--sky);
+    }
+  }
+
+  .pflow-orb svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ic-ring {
+    stroke: var(--sky-soft);
+    stroke-width: 1.5;
+  }
+  .ic-stroke,
+  .ic-box {
+    stroke: var(--sky);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ic-line {
+    stroke: var(--sky);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-dasharray: 12;
+    animation: draw-doc 5.4s var(--ease) infinite;
+  }
+  .l2 { animation-delay: 0.2s; }
+  .l3 { animation-delay: 0.4s; }
+  @keyframes draw-doc {
+    0%, 20% { stroke-dashoffset: 12; }
+    38%, 85% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 12; }
+  }
+
+  .ic-check {
+    stroke: var(--sky);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    animation: draw-check 5.4s var(--ease) infinite;
+  }
+  @keyframes draw-check {
+    0%, 52% { stroke-dashoffset: 24; }
+    70%, 94% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 24; }
+  }
+
+  .pflow-num {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sky);
+  }
+  .pflow-title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: -0.015em;
+  }
+  .pflow-meta {
+    font-size: 0.875rem;
+    color: var(--ink-on-dark-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pricing-stage * {
+      animation: none !important;
+    }
+  }
+</style>

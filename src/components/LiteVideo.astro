@@ -4,7 +4,7 @@ interface Props { id: string; title: string }
 const { id, title } = Astro.props;
 ---
 <div class="lv" data-lite-video={id}>
-  <img src={`https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`} alt="" loading="lazy" decoding="async" width="480" height="360" />
+  <img src={`https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`} alt="" fetchpriority="high" decoding="async" width="480" height="360" />
   <button type="button" class="lv-play" aria-label={title}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7v10l8-5z" /></svg>
   </button>
@@ -35,7 +35,7 @@ const { id, title } = Astro.props;
     height: 76px;
     border-radius: 50%;
     border: 0;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--surface-play);
     color: var(--night);
     cursor: pointer;
     display: grid;

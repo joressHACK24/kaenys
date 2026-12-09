@@ -18,9 +18,14 @@
       location.replace(/^en/i.test(l) ? '/en/' : '/fr/');
     </script>
     <noscript><meta http-equiv="refresh" content="0; url=/fr/" /></noscript>
-    <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#003152;color:#fff;font-family:system-ui,sans-serif}a{color:#ADDFF1}</style>
+    <style>
+      :root { --night: #003152; --white: #ffffff; --sky: #addff1; --font: system-ui, sans-serif; }
+      html, body { overflow-x: clip; }
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: var(--night); color: var(--white); font-family: var(--font); }
+      a { color: var(--sky); }
+    </style>
   </head>
   <body>
-    <p><a href="/fr/">Français</a> · <a href="/en/">English</a></p>
+    <p><a href="/fr/">Français</a> / <a href="/en/">English</a></p>
   </body>
 </html>

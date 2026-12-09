@@ -8,86 +8,180 @@ const { lang, exclude } = Astro.props;
 const t = useT(lang);
 const list = services.filter((s) => s.id !== exclude);
 ---
-<ul class="tiles">
-  {list.map((s, i) => (
-    <li data-reveal style={`--delay:${(i % 3) * 80}ms`}>
-      <a class="tile" href={servicePath(s, lang)} data-tilt>
-        <span class="tile-icon"><Icon name={s.icon} size={28} /></span>
-        <h3 class="t-4 tile-title">{s.title[lang]}</h3>
-        <p class="tile-text">{s.short[lang]}</p>
-        <span class="tile-more">{t('service.more')} <Icon name="chevron" size={14} /></span>
-        <svg class="tile-motif" viewBox="0 0 234.22 118.8" aria-hidden="true"><path d="M65.52 118.8L2.23 118.8C1.39 118.8 0.64 118.29 0.32 117.52C0 116.76 0.17 115.87 0.76 115.28L113.52 1.48C114.97 0.01 117.33 0 118.79 1.45L233.34 114.76C234.02 115.44 234.22 116.45 233.86 117.34C233.5 118.22 232.64 118.8 231.68 118.8L166.76 118.8L116.14 66.51L65.52 118.8Z" /></svg>
-      </a>
-    </li>
-  ))}
+<ul class="bento">
+  {list.map((s, i) => {
+    const isDark = i === 1 && !exclude;
+    return (
+      <li class:list={['bento-item', `bento-${i + 1}`]} data-reveal style={`--delay:${Math.min(i, 4) * 60}ms`}>
+        <a class:list={['tile', { 'tile-dark': isDark }]} href={servicePath(s, lang)}>
+          <span class="tile-surface">
+            <span class="tile-top">
+              <span class="tile-icon"><Icon name={s.icon} size={24} /></span>
+              <span class="tile-delay">{s.delay[lang]}</span>
+            </span>
+            <h3 class="t-3 tile-title">{s.title[lang]}</h3>
+            <p class="tile-text">{s.short[lang]}</p>
+            <span class="tile-more">
+              <span>{t('service.more')}</span>
+              <Icon name="chevron" size={14} />
+            </span>
+          </span>
+        </a>
+      </li>
+    );
+  })}
 </ul>
 
 <style>
-  .tiles {
+  .bento {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: 16px;
   }
-  @media (min-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
-  @media (min-width: 1024px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  .tiles li { display: flex; }
+  @media (min-width: 720px) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .bento-item {
+      grid-column: span 6;
+    }
+    .bento-1 {
+      grid-column: span 7;
+    }
+    .bento-2 {
+      grid-column: span 5;
+    }
+    .bento-3 {
+      grid-column: span 5;
+    }
+    .bento-4 {
+      grid-column: span 7;
+    }
+    .bento-5 {
+      grid-column: span 7;
+    }
+    .bento-6 {
+      grid-column: span 5;
+    }
+  }
+
+  .bento-item {
+    display: flex;
+  }
+
+  /* L'élément cliquable reste immobile ; seule la surface interne s'élève (pas de clignotement de bord). */
   .tile {
-    position: relative;
-    overflow: hidden;
+    display: flex;
+    width: 100%;
+    text-decoration: none;
+    color: var(--ink);
+    border-radius: var(--radius);
+  }
+
+  .tile-surface {
     display: flex;
     flex-direction: column;
     width: 100%;
-    min-height: 300px;
-    padding: 32px;
+    min-height: 280px;
+    padding: clamp(24px, 3vw, 36px);
     border-radius: var(--radius);
     background: var(--white);
-    text-decoration: none;
-    color: var(--ink);
-    box-shadow: 0 0 0 1px var(--line);
-    transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+    border: 1px solid var(--line);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.25s var(--ease);
   }
-  :global(.bg-soft) .tile { box-shadow: none; }
-  .tile:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(0, 49, 82, 0.28); }
+
+  .tile:hover .tile-surface {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: var(--shadow-elevated);
+    border-color: var(--line-strong);
+  }
+
+  .tile-dark .tile-surface {
+    background: var(--night);
+    color: var(--ink-on-dark);
+    border-color: var(--line-on-dark);
+  }
+  .tile-dark:hover .tile-surface {
+    border-color: var(--line-on-dark-strong);
+  }
+
+  .tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
 
   .tile-icon {
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
     background: var(--highlight);
     color: var(--night);
-    transition: background-color 0.4s var(--ease), color 0.4s var(--ease), transform 0.5s var(--ease);
+    transition: background-color 0.28s var(--ease), color 0.28s var(--ease);
   }
-  .tile:hover .tile-icon { background: var(--night); color: var(--white); transform: rotate(-8deg) scale(1.08); }
-  .tile-title { margin-top: 56px; }
-  .tile-text { color: var(--muted); margin: 0.6rem 0 1.25rem; font-size: 1rem; }
+  .tile:hover .tile-icon {
+    background: var(--night);
+    color: var(--white);
+  }
+  .tile-dark .tile-icon {
+    background: var(--surface-card-dark);
+    color: var(--sky);
+  }
+  .tile-dark:hover .tile-icon {
+    background: var(--sky);
+    color: var(--night);
+  }
+
+  .tile-delay {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .tile-dark .tile-delay {
+    color: var(--ink-on-dark-muted);
+  }
+
+  .tile-title {
+    margin-top: 40px;
+    color: var(--night);
+  }
+  .tile-dark .tile-title {
+    color: var(--white);
+  }
+
+  .tile-text {
+    color: var(--muted);
+    margin: 12px 0 24px;
+    max-width: 42ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .tile-dark .tile-text {
+    color: var(--ink-on-dark-muted);
+  }
+
   .tile-more {
     margin-top: auto;
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    font-size: 1rem;
+    gap: 8px;
+    font-size: 0.9375rem;
     font-weight: 500;
     color: var(--night);
   }
-  .tile-more :global(svg) { transition: transform 0.3s var(--ease); }
-  .tile:hover .tile-more :global(svg) { transform: translateX(3px); }
-
-  .tile-motif {
-    position: absolute;
-    right: -24px;
-    top: 20px;
-    width: 150px;
-    fill: var(--highlight);
-    opacity: 0;
-    transform: translate3d(20px, 20px, 0);
-    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
-    pointer-events: none;
+  .tile-dark .tile-more {
+    color: var(--sky);
   }
-  .tile:hover .tile-motif { opacity: 1; transform: none; }
-  .tile > :not(.tile-motif) { position: relative; z-index: 1; }
+  .tile-more :global(svg) {
+    transition: transform 0.25s var(--ease);
+  }
+  .tile:hover .tile-more :global(svg) {
+    transform: translateX(4px);
+  }
 </style>

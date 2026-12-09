@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
 import { services, servicePath } from '../data/services';
 import { routes, useT, type Lang } from '../i18n/ui';
+import servicesHeaderImg from '../assets/headers/services.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -15,7 +16,14 @@ const seo = {
 }[lang];
 ---
 <Layout lang={lang} title={seo.title} description={seo.description} altHref={routes.services[lang === 'fr' ? 'en' : 'fr']} current="services">
-  <PageHeader eyebrow={t('services.eyebrow')} title={t('services.title')} lead={t('services.lead')} />
+  <PageHeader
+    eyebrow={t('services.eyebrow')}
+    title={t('services.title')}
+    lead={t('services.lead')}
+    image={servicesHeaderImg}
+    imageAlt={lang === 'fr' ? 'Joress Fritz Nyam Fotso concevant un projet digital pour Kaenys' : 'Joress Fritz Nyam Fotso crafting a digital project for Kaenys'}
+    imagePosition="68% 34%"
+  />
 
   <section class="section-tight" aria-label={t('services.eyebrow')}>
     <div class="container">

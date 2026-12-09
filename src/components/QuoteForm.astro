@@ -254,7 +254,7 @@ const errors = {
   }
   .file:hover { border-color: var(--night); background: var(--soft); }
   .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .field:focus-within .file { border-color: var(--night); box-shadow: 0 0 0 4px var(--highlight); }
+  .field:focus-within .file { outline: 2px solid var(--blue); outline-offset: 2px; }
 
   .check { display: flex; align-items: flex-start; gap: 0.85rem; cursor: pointer; font-size: 0.9375rem !important; font-weight: 400 !important; }
   .check input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
@@ -295,6 +295,6 @@ const errors = {
   .qf-result :global(svg) { flex-shrink: 0; }
   .qf-result-title { font-weight: 600; margin-bottom: 0.25rem; }
   .qf-submit { justify-self: start; }
-  .qf-submit:disabled { opacity: 0.6; cursor: progress; }
+  .qf-submit:disabled { background: var(--surface-disabled); color: var(--ink-disabled); cursor: not-allowed; }
   @media (max-width: 719px) { .qf-submit { justify-self: stretch; } }
 </style>

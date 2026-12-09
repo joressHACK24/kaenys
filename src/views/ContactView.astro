@@ -5,6 +5,8 @@ import QuoteForm from '../components/QuoteForm.astro';
 import Icon from '../components/Icon.astro';
 import { routes, useT, type Lang } from '../i18n/ui';
 import { SITE, whatsappLink } from '../config';
+import contactHeaderImg from '../assets/headers/contact.jpg';
+import contactHeadPopout from '../assets/headers/contact-head-popout.png';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -15,7 +17,15 @@ const seo = {
 }[lang];
 ---
 <Layout lang={lang} title={seo.title} description={seo.description} altHref={routes.contact[lang === 'fr' ? 'en' : 'fr']} current="contact">
-  <PageHeader eyebrow={t('contact.eyebrow')} title={t('contact.title')} lead={t('contact.lead')} />
+  <PageHeader
+    eyebrow={t('contact.eyebrow')}
+    title={t('contact.title')}
+    lead={t('contact.lead')}
+    image={contactHeaderImg}
+    headPopout={contactHeadPopout}
+    imageAlt={lang === 'fr' ? 'Bryan Nlend Biheguel Linkholn, cofondateur de Kaenys au studio' : 'Bryan Nlend Biheguel Linkholn, co-founder of Kaenys in the studio'}
+    imagePosition="68% 0%"
+  />
 
   <section class="section-tight contact">
     <div class="container grid">
@@ -60,6 +70,7 @@ const seo = {
 </Layout>
 
 <style>
+  h2 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
   .contact { padding-bottom: var(--section-pad); }
   .grid { display: grid; gap: 4rem; }
   @media (min-width: 1024px) { .grid { grid-template-columns: 7fr 4fr; gap: 5rem; align-items: start; } .side { position: sticky; top: calc(var(--nav-h) + 32px); } }

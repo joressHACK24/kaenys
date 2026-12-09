@@ -30,7 +30,7 @@ const items = services.map((s) => ({ label: s.title[lang], href: servicePath(s, 
     background: var(--sky);
     color: var(--night);
     overflow: hidden;
-    padding: clamp(18px, 2.4vw, 28px) 0;
+    padding: clamp(16px, 2.4vw, 28px) 0;
   }
   .marquee-track {
     display: flex;
@@ -54,7 +54,7 @@ const items = services.map((s) => ({ label: s.title[lang], href: servicePath(s, 
     color: inherit;
     text-decoration: none;
     white-space: nowrap;
-    padding: 0 clamp(18px, 2.4vw, 36px);
+    padding: 0 clamp(16px, 2.4vw, 36px);
   }
   .marquee a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
   .marquee svg { width: clamp(22px, 2.6vw, 34px); fill: var(--blue); flex-shrink: 0; }

@@ -22,7 +22,6 @@ import { ui } from '../i18n/ui';
       <a href="/fr/" class="nf-logo" aria-label="Kaenys"><Logo tone="light" /></a>
       <div class="nf-grid">
         <section lang="fr">
-          <p class="eyebrow">404</p>
           <h1 class="t-2">{ui.fr['404.title']}</h1>
           <p class="lead">{ui.fr['404.text']}</p>
           <div class="actions">
@@ -31,7 +30,6 @@ import { ui } from '../i18n/ui';
           </div>
         </section>
         <section lang="en">
-          <p class="eyebrow">404</p>
           <h2 class="t-2">{ui.en['404.title']}</h2>
           <p class="lead">{ui.en['404.text']}</p>
           <div class="actions">
@@ -40,18 +38,41 @@ import { ui } from '../i18n/ui';
           </div>
         </section>
       </div>
-      <svg class="nf-chev" viewBox="0 0 234.22 118.8" aria-hidden="true"><path d="M65.52 118.8L2.23 118.8C1.39 118.8 0.64 118.29 0.32 117.52C0 116.76 0.17 115.87 0.76 115.28L113.52 1.48C114.97 0.01 117.33 0 118.79 1.45L233.34 114.76C234.02 115.44 234.22 116.45 233.86 117.34C233.5 118.22 232.64 118.8 231.68 118.8L166.76 118.8L116.14 66.51L65.52 118.8Z" /></svg>
     </main>
   </body>
 </html>
 
 <style>
-  .nf { min-height: 100vh; min-height: 100svh; overflow: hidden; }
-  .nf main { position: relative; padding-top: 32px; padding-bottom: 64px; }
-  .nf-logo { display: block; height: 26px; margin-bottom: clamp(64px, 14vh, 160px); }
-  .nf-grid { position: relative; z-index: 1; display: grid; gap: 4rem; }
-  .nf-grid .lead { margin: 1.25rem 0 2rem; max-width: 34ch; }
-  @media (min-width: 900px) { .nf-grid { grid-template-columns: 1fr 1fr; } }
-  .nf-chev { position: absolute; right: -10%; bottom: -120px; width: min(70vw, 640px); fill: rgba(173, 223, 241, 0.08); animation: up 8s ease-in-out infinite; }
-  @keyframes up { 50% { transform: translate3d(0, -24px, 0); } }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  .nf {
+    min-height: 100svh;
+  }
+  .nf main {
+    position: relative;
+    padding-top: 32px;
+    padding-bottom: 64px;
+  }
+  .nf-logo {
+    display: block;
+    height: 24px;
+    margin-bottom: clamp(64px, 12svh, 144px);
+  }
+  .nf-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 48px;
+  }
+  .nf-grid .lead {
+    margin: 20px 0 32px;
+    max-width: 36ch;
+  }
+  @media (min-width: 900px) {
+    .nf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 </style>

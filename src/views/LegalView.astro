@@ -12,7 +12,7 @@ const doc = legal[page][lang];
   <article class="legal container container-narrow">
     <h1 class="t-1">{doc.title}</h1>
     <p class="muted small updated">{t('legal.updated')} : {doc.updated}</p>
-    <div class="callout draft"><p>{doc.draftNote}</p></div>
+    {doc.draftNote && <div class="callout draft"><p>{doc.draftNote}</p></div>}
     <div class="prose">
       {doc.sections.map((s) => (
         <section>

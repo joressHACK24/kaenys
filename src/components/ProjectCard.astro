@@ -17,14 +17,14 @@ const t = useT(lang);
 const cover = p.images.find((i) => i.file === p.cover) ?? p.images[0];
 ---
 <article class="pcard" data-reveal style={`--delay:${delay}ms`} data-categories={p.categories.join(' ')}>
-  <a href={projectPath(p, lang)} class="pcard-link" data-tilt>
+  <a href={projectPath(p, lang)} class="pcard-link">
     <div class="pcard-media">
       <WorkImage file={p.cover} alt={cover.alt[lang]} sizes={sizes} widths={[320, 480, 720, 1080]} />
       {!p.authorized && <span class="badge pcard-badge">{t('work.pending')}</span>}
-      <span class="pcard-go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+      <span class="pcard-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
     </div>
     <div class="pcard-body">
-      <p class="pcard-cat small">{p.categories.map((c) => categories[c][lang]).join(' · ')}</p>
+      <p class="pcard-cat small">{p.categories.map((c) => categories[c][lang]).join(', ')}</p>
       <Heading class="t-4">{p.client}</Heading>
       <p class="pcard-sector muted">{p.sector[lang]}</p>
     </div>
@@ -32,7 +32,9 @@ const cover = p.images.find((i) => i.file === p.cover) ?? p.images[0];
 </article>
 
 <style>
-  .pcard { display: flex; }
+  .pcard {
+    display: flex;
+  }
   .pcard-link {
     display: flex;
     flex-direction: column;
@@ -46,6 +48,7 @@ const cover = p.images.find((i) => i.file === p.cover) ?? p.images[0];
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--soft);
+    border: 1px solid var(--line);
     transform: translateZ(0);
   }
   .pcard-media :global(img) {
@@ -53,30 +56,53 @@ const cover = p.images.find((i) => i.file === p.cover) ?? p.images[0];
     height: 100%;
     object-fit: cover;
     object-position: top;
-    transition: transform 1.1s var(--ease);
+    transition: transform 0.75s var(--ease);
   }
-  .pcard-link:hover .pcard-media :global(img) { transform: scale(1.05); }
-  .pcard-badge { position: absolute; top: 14px; left: 14px; }
+  .pcard-link:hover .pcard-media :global(img) {
+    transform: scale(1.04);
+  }
+  .pcard-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+  }
 
   .pcard-go {
     position: absolute;
-    right: 14px;
-    bottom: 14px;
+    right: 16px;
+    bottom: 16px;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
     background: var(--white);
     color: var(--night);
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) rotate(-45deg);
-    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+    box-shadow: var(--shadow-soft);
+    transform: rotate(-45deg);
+    transition: transform 0.3s var(--ease), background-color 0.22s var(--ease), color 0.22s var(--ease);
   }
-  .pcard-link:hover .pcard-go, .pcard-link:focus-visible .pcard-go { opacity: 1; transform: rotate(-45deg); }
+  .pcard-link:hover .pcard-go,
+  .pcard-link:focus-visible .pcard-go {
+    background: var(--night);
+    color: var(--white);
+    transform: rotate(-45deg) scale(1.06);
+  }
 
-  .pcard-body { padding: 18px 4px 0; }
-  .pcard-cat { color: var(--muted); margin-bottom: 0.35rem; }
-  .pcard-sector { margin: 0.3rem 0 0; font-size: 0.9375rem; }
-  .pcard-link:hover .t-4 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  .pcard-body {
+    padding: 16px 4px 0;
+  }
+  .pcard-cat {
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .pcard-sector {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+  }
+  .pcard-link:hover .t-4 {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+  }
 </style>

@@ -1,21 +1,239 @@
 ---
-interface Props { eyebrow: string; title: string; lead?: string; center?: boolean }
-// Charte : titres toujours alignés à gauche.
-const { eyebrow, title, lead, center = false } = Astro.props;
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  center?: boolean;
+  image?: ImageMetadata;
+  headPopout?: ImageMetadata;
+  imageAlt?: string;
+  imagePosition?: string;
+}
+
+const {
+  title,
+  lead,
+  center = false,
+  image,
+  headPopout,
+  imageAlt = '',
+  imagePosition = 'center center',
+} = Astro.props;
 ---
-<header class:list={['page-header container', { center }]}>
-  <p class="eyebrow ph-in">{eyebrow}</p>
-  <h1 class="t-1 ph-in" style="--d:.08s">{title}</h1>
-  {lead && <p class="lead ph-in" style="--d:.16s">{lead}</p>}
-  <slot />
-</header>
+{image ? (
+  <header class:list={['ph-banner-wrap container', { 'has-popout': Boolean(headPopout) }]}>
+    <div class:list={['ph-banner', { 'is-popout': Boolean(headPopout) }]}>
+      <div class="ph-banner-clip bg-night">
+        <div class="ph-banner-media" aria-hidden={imageAlt ? undefined : 'true'}>
+          <Image
+            src={image}
+            alt={imageAlt}
+            widths={[560, 900, 1280]}
+            sizes="(min-width: 960px) 780px, 94vw"
+            format="webp"
+            quality={86}
+            loading="eager"
+            decoding="async"
+            style={`object-position: ${imagePosition};`}
+          />
+          <span class="ph-banner-scrim" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      {headPopout && (
+        <div class="ph-banner-pop" aria-hidden="true">
+          <Image
+            src={headPopout}
+            alt=""
+            widths={[560, 900, 1280]}
+            sizes="(min-width: 960px) 780px, 94vw"
+            format="webp"
+            quality={90}
+            loading="eager"
+            decoding="async"
+            style={`object-position: ${imagePosition};`}
+          />
+        </div>
+      )}
+
+      <div class="ph-banner-copy">
+        <h1 class="t-1">{title}</h1>
+        {lead && <p class="lead">{lead}</p>}
+        <slot />
+      </div>
+    </div>
+  </header>
+) : (
+  <header class:list={['page-header container', { center }]}>
+    <h1 class="t-1">{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </header>
+)}
 
 <style>
-  .page-header { padding-top: clamp(64px, 10vw, 136px); padding-bottom: clamp(48px, 7vw, 96px); }
-  .page-header h1 { max-width: 18ch; }
-  .page-header .lead { margin-top: 1.5rem; max-width: 40ch; }
-  .center { text-align: center; }
-  .center h1, .center .lead { margin-inline: auto; }
-  .ph-in { animation: ph 1s var(--ease) both; animation-delay: var(--d, 0s); }
-  @keyframes ph { from { opacity: 0; transform: translate3d(0, 20px, 0); } }
+  /* En-tête typographique pur (sans photo) */
+  .page-header {
+    padding-top: clamp(56px, 8vw, 108px);
+    padding-bottom: clamp(40px, 6vw, 68px);
+  }
+  .page-header h1 {
+    max-width: 18ch;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  .page-header .lead {
+    margin-top: 20px;
+    max-width: 46ch;
+  }
+  .center {
+    text-align: center;
+  }
+  .center h1,
+  .center .lead {
+    margin-inline: auto;
+  }
+
+  /* Bannière cinématique Apple plein cadre + mode pop-out 2 couches alignées au pixel */
+  .ph-banner-wrap {
+    padding-top: clamp(20px, 3vw, 36px);
+    padding-bottom: clamp(32px, 5vw, 56px);
+  }
+  .ph-banner-wrap.has-popout {
+    padding-top: clamp(24px, 4vw, 56px);
+  }
+
+  .ph-banner {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+  }
+
+  .ph-banner-clip {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-stage);
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .ph-banner-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+  .ph-banner-media :global(img),
+  .ph-banner-pop :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: banner-settle 1s var(--ease) both;
+  }
+  @keyframes banner-settle {
+    from {
+      transform: scale(1.035);
+      opacity: 0.78;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .ph-banner-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--night) 0%,
+      var(--scrim-night-soft) 36%,
+      var(--scrim-clear) 70%
+    );
+  }
+
+  .ph-banner-pop {
+    display: none;
+  }
+
+  .ph-banner-copy {
+    position: relative;
+    z-index: 2;
+    grid-column: 1;
+    grid-row: 2;
+    padding: 24px 24px 32px;
+  }
+  .ph-banner-copy h1 {
+    max-width: 15ch;
+    overflow-wrap: break-word;
+    min-width: 0;
+    color: var(--white);
+  }
+  .ph-banner-copy .lead {
+    margin-top: 16px;
+    max-width: 38ch;
+    color: var(--ink-on-dark-muted);
+  }
+
+  @media (min-width: 860px) {
+    .ph-banner {
+      min-height: clamp(320px, 38svh, 396px);
+      display: flex;
+      align-items: center;
+    }
+
+    .ph-banner-clip {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ph-banner-media {
+      position: absolute;
+      inset: 0 0 0 32%;
+      aspect-ratio: auto;
+      height: 100%;
+    }
+
+    /* En mode pop-out : le fond studio reste coupé au bord arrondi, la tête dépasse 48px au-dessus */
+    .is-popout .ph-banner-media {
+      inset: -48px 0 0 32%;
+      height: auto;
+    }
+
+    .is-popout .ph-banner-pop {
+      display: block;
+      position: absolute;
+      inset: -48px 0 0 32%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .ph-banner-scrim {
+      background: linear-gradient(
+        90deg,
+        var(--night) 0%,
+        var(--scrim-night) 12%,
+        var(--scrim-night-mid) 28%,
+        var(--scrim-night-soft) 48%,
+        var(--scrim-clear) 72%
+      );
+    }
+
+    .ph-banner-copy {
+      max-width: 54%;
+      padding: clamp(40px, 5vw, 60px) clamp(36px, 5vw, 64px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ph-banner-media :global(img),
+    .ph-banner-pop :global(img) {
+      animation: none;
+    }
+  }
 </style>

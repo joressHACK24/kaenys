@@ -1,32 +1,59 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import PricingMotionStage from '../components/PricingMotionStage.astro';
 import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
-import { plans, formatFCFA } from '../data/pricing';
+import { plans, readyPacks, formatFCFA, formatEUR } from '../data/pricing';
 import { serviceById, servicePath } from '../data/services';
 import { routes, useT, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
+
+const copy = {
+  fr: {
+    packsTitle: 'Packs clés en main',
+    packsLead: 'Des formules prêtes à démarrer pour lancer ou dynamiser votre communication.',
+    packCta: 'Choisir',
+    noteAf: 'Tarifs affichés en FCFA (Afrique). Engagement de 3 mois pour les abonnements mensuels · Acompte de 50 % à la signature · Budget publicitaire non inclus.',
+    noteEu: 'Tarifs affichés en euros (Europe & diaspora). Engagement de 3 mois pour les abonnements mensuels · Acompte de 50 % à la signature · Budget publicitaire non inclus.',
+  },
+  en: {
+    packsTitle: 'Ready-to-go packs',
+    packsLead: 'Focused packages to launch or refresh your communication quickly.',
+    packCta: 'Select',
+    noteAf: 'Prices shown in FCFA (Africa). 3-month minimum on monthly retainers · 50% deposit on signing · Ad budget not included.',
+    noteEu: 'Prices shown in euros (Europe & diaspora). 3-month minimum on monthly retainers · 50% deposit on signing · Ad budget not included.',
+  },
+}[lang];
+
 const seo = {
-  fr: { title: 'Tarifs : nos formules à partir de', description: 'Les tarifs de départ de Kaenys pour le design, le community management, la vidéo, le web, l’IA et la formation. Devis gratuit sous 48 h ouvrées.' },
-  en: { title: 'Pricing: our starting packages', description: 'Kaenys starting prices for design, social media, video, web, AI and training. Free quote within 48 business hours.' },
+  fr: { title: 'Nos tarifs : des formules claires pour démarrer', description: 'Des formules claires pour démarrer avec Kaenys : design, réseaux sociaux, vidéo, site web, IA et formation. Devis précis sous 48 h ouvrées.' },
+  en: { title: 'Pricing: clear plans to get started', description: 'Clear starting plans with Kaenys: design, social media, video, websites, AI and training. Detailed quote within 2 business days.' },
 }[lang];
 ---
 <Layout lang={lang} title={seo.title} description={seo.description} altHref={routes.pricing[lang === 'fr' ? 'en' : 'fr']} current="pricing">
-  <PageHeader eyebrow={t('pricing.eyebrow')} title={t('pricing.title')} lead={t('pricing.lead')} />
+  <PageHeader eyebrow={t('pricing.eyebrow')} title={t('pricing.title')} lead={t('pricing.lead')} center />
+  <PricingMotionStage lang={lang} />
 
   <section class="section-tight" aria-label={t('pricing.eyebrow')}>
     <div class="container">
       <ul class="plans">
         {plans.map((p, i) => {
           const s = serviceById(p.service);
+          const isFeatured = p.service === 'community';
+          const fcfaLabel = p.from ? formatFCFA(p.from, lang) : t('pricing.onQuote');
+          const eurLabel = p.fromEur ? formatEUR(p.fromEur, lang) : t('pricing.onQuote');
           return (
-            <li class="plan" data-reveal style={`--delay:${(i % 3) * 80}ms`}>
+            <li
+              class:list={['plan', { 'plan-featured': isFeatured }]}
+              data-reveal
+              style={`--delay:${(i % 3) * 70}ms`}
+            >
               <div class="plan-top">
-                <span class="plan-icon"><Icon name={s.icon} size={24} /></span>
+                <span class="plan-icon"><Icon name={s.icon} size={22} /></span>
                 <a class="plan-service small" href={servicePath(s, lang)}>{s.title[lang]}</a>
               </div>
               <h2 class="t-3">{p.name[lang]}</h2>
@@ -34,7 +61,9 @@ const seo = {
                 {p.from ? (
                   <>
                     <span class="from">{t('pricing.from')}</span>
-                    <span class="amount display">{formatFCFA(p.from, lang)}</span>
+                    <span class="amount display" data-price-fcfa={fcfaLabel} data-price-eur={eurLabel}>
+                      {fcfaLabel}
+                    </span>
                     {p.unit && <span class="unit">{p.unit[lang]}</span>}
                   </>
                 ) : (
@@ -42,12 +71,49 @@ const seo = {
                 )}
               </p>
               <ul class="list-k">{p.features[lang].map((f) => <li>{f}</li>)}</ul>
-              <a class="btn btn-ghost plan-cta" href={`${routes.contact[lang]}?service=${p.service}`}>{t('pricing.cta')}</a>
+              <a
+                class:list={['btn plan-cta', isFeatured ? 'btn-on-dark' : 'btn-ghost']}
+                href={`${routes.contact[lang]}?service=${p.service}`}
+              >
+                {t('pricing.cta')}
+              </a>
             </li>
           );
         })}
       </ul>
-      <p class="note muted small" data-reveal>{t('pricing.note')}</p>
+
+      <div class="packs-block" data-reveal>
+        <div class="packs-head">
+          <h2 class="t-2">{copy.packsTitle}</h2>
+          <p class="lead">{copy.packsLead}</p>
+        </div>
+        <ul class="packs-list">
+          {readyPacks.map((pack) => (
+            <li class="pack-row">
+              <div class="pack-info">
+                <span class="pack-name">{pack.name[lang]}</span>
+                <span class="small muted">{pack.detail[lang]}</span>
+              </div>
+              <div class="pack-end">
+                <span
+                  class="pack-price display"
+                  data-price-fcfa={formatFCFA(pack.fcfa, lang)}
+                  data-price-eur={formatEUR(pack.eur, lang)}
+                >
+                  {formatFCFA(pack.fcfa, lang)}
+                </span>
+                <a class="link-arrow pack-link" href={`${routes.contact[lang]}?service=${pack.service}`}>
+                  {copy.packCta} <Icon name="chevron" size={14} />
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p class="note muted small" data-reveal data-zone-text-af={copy.noteAf} data-zone-text-eu={copy.noteEu}>
+        {copy.noteAf}
+      </p>
     </div>
   </section>
 
@@ -55,29 +121,194 @@ const seo = {
 </Layout>
 
 <style>
-  .plans { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-  @media (min-width: 720px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
-  @media (min-width: 1100px) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  h2 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+
+  .plans {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 720px) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .plans {
+      grid-template-columns: 1fr 1.06fr 1fr;
+    }
+  }
 
   .plan {
     display: flex;
     flex-direction: column;
-    padding: clamp(28px, 3vw, 40px);
+    padding: clamp(24px, 3vw, 36px);
     border-radius: var(--radius);
     background: var(--white);
-    box-shadow: 0 0 0 1px var(--line);
-    transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+    border: 1px solid var(--line);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.25s var(--ease);
   }
-  .plan:hover { box-shadow: 0 0 0 1.5px var(--night); }
-  .plan-top { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.75rem; }
-  .plan-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--highlight); color: var(--night); }
-  .plan-service { color: var(--muted); text-decoration: none; }
-  .plan-service:hover { color: var(--night); text-decoration: underline; }
-  .plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; margin: 1rem 0 1.75rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
-  .from { width: 100%; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
-  .amount { font-size: clamp(1.75rem, 3vw, 2.25rem); color: var(--night); letter-spacing: -0.03em; }
-  .unit { color: var(--muted); font-size: 0.9375rem; }
-  .plan .list-k { margin-bottom: 2rem; font-size: 1rem; }
-  .plan-cta { margin-top: auto; align-self: flex-start; }
-  .note { margin-top: 2rem; text-align: center; }
+  .plan:hover {
+    transform: translate3d(0, -4px, 0);
+    box-shadow: var(--shadow-elevated);
+    border-color: var(--line-strong);
+  }
+
+  .plan-featured {
+    background: var(--night);
+    color: var(--ink-on-dark);
+    border-color: var(--line-on-dark);
+  }
+  .plan-featured:hover {
+    border-color: var(--line-on-dark-strong);
+  }
+
+  .plan-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .plan-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--highlight);
+    color: var(--night);
+  }
+  .plan-featured .plan-icon {
+    background: var(--surface-card-dark);
+    color: var(--sky);
+  }
+  .plan-service {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .plan-service:hover {
+    color: var(--night);
+    text-decoration: underline;
+  }
+  .plan-featured .plan-service {
+    color: var(--ink-on-dark-muted);
+  }
+  .plan-featured .plan-service:hover {
+    color: var(--white);
+  }
+  .plan-featured h2 {
+    color: var(--white);
+  }
+
+  .plan-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 16px 0 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .plan-featured .plan-price {
+    border-bottom-color: var(--line-on-dark);
+  }
+  .from {
+    width: 100%;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .amount {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    color: var(--night);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .plan-featured .from,
+  .plan-featured .unit {
+    color: var(--ink-on-dark-muted);
+  }
+  .plan-featured .amount {
+    color: var(--white);
+  }
+
+  .plan .list-k {
+    margin-bottom: 28px;
+    font-size: 1rem;
+  }
+  .plan-featured .list-k li::before {
+    background-color: var(--sky);
+  }
+
+  .plan-cta {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* Packs clés en main (liste épurée, sans surcharge) */
+  .packs-block {
+    margin-top: clamp(56px, 7vw, 88px);
+  }
+  .packs-head {
+    max-width: 52ch;
+    margin-bottom: 28px;
+  }
+  .packs-head .lead {
+    margin-top: 12px;
+  }
+
+  .packs-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pack-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pack-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pack-name {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--night);
+  }
+  .pack-end {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .pack-price {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--night);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pack-link {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .note {
+    margin-top: 40px;
+    text-align: center;
+  }
 </style>
