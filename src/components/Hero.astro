@@ -9,37 +9,39 @@ const { lang } = Astro.props;
 const t = useT(lang);
 const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePath(s, lang) }));
 ---
-<section class="hero" data-hero aria-labelledby="hero-title">
-  <div class="container hero-copy">
-    <h1 id="hero-title" class="t-hero hero-title">{t('hero.title')}</h1>
-    <p class="lead hero-sub">{t('hero.sub')}</p>
-    <div class="actions center hero-actions">
-      <a class="btn btn-primary btn-lg" href={routes.contact[lang]}>{t('hero.cta')}</a>
-      <a class="link-arrow" href={routes.work[lang]}>{t('hero.secondary')} <Icon name="chevron" /></a>
+<section class="hero bg-night" data-hero aria-labelledby="hero-title">
+  <div class="hero-beam" aria-hidden="true"></div>
+
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-title" class="t-hero hero-title">{t('hero.title')}</h1>
+      <p class="lead hero-sub">{t('hero.sub')}</p>
+      <div class="actions hero-actions">
+        <a class="btn btn-light btn-lg" href={routes.contact[lang]}>{t('hero.cta')}</a>
+        <a class="link-arrow" href={routes.work[lang]}>{t('hero.secondary')} <Icon name="chevron" /></a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-stage" data-hero-stage aria-hidden="true">
+        <div class="hero-fallback">
+          <svg class="hero-symbol" viewBox={SYMBOL_VIEWBOX}>
+            {SYMBOL_PARTS.map((d, i) => <path d={d} style={`--i:${i}`} />)}
+          </svg>
+        </div>
+      </div>
+      <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
     </div>
   </div>
 
-  <div class="container hero-showcase-wrap">
-    <div class="hero-stage-card bg-night" data-hero-stage-card>
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-stage" data-hero-stage>
-          <div class="hero-fallback">
-            <svg class="hero-symbol" viewBox={SYMBOL_VIEWBOX}>
-              {SYMBOL_PARTS.map((d, i) => <path d={d} style={`--i:${i}`} />)}
-            </svg>
-          </div>
-        </div>
-        <canvas class="hero-canvas" data-hero-canvas></canvas>
-      </div>
-
-      <nav class="hero-dock" aria-label={t('marquee.label')}>
-        <ul>
-          {disciplines.map((d) => (
-            <li><a href={d.href}>{d.label}</a></li>
-          ))}
-        </ul>
-      </nav>
-    </div>
+  <div class="container">
+    <nav class="hero-dock" aria-label={t('marquee.label')}>
+      <ul>
+        {disciplines.map((d) => (
+          <li><a href={d.href}>{d.label}</a></li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </section>
 
@@ -52,26 +54,18 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = nav.connection?.saveData === true;
     const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory < 2;
-    const hasGPU = (() => {
+    const hasWebGL = (() => {
       try {
-        const gl = document.createElement('canvas').getContext('webgl');
-        if (!gl) return false;
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
-        return !/swiftshader|llvmpipe|software|basic render/i.test(renderer);
+        const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+        return Boolean(gl);
       } catch {
         return false;
       }
     })();
 
     const force = new URLSearchParams(location.search).has('3d');
-    if (force || (hasGPU && !reduced && !saveData && !lowMemory)) {
-      const events = ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'] as const;
-      let booted = false;
-      const boot = () => {
-        if (booted) return;
-        booted = true;
-        events.forEach((e) => window.removeEventListener(e, boot));
+    if (force || (hasWebGL && !reduced && !saveData && !lowMemory)) {
+      requestAnimationFrame(() => {
         import('../scripts/hero3d').then(({ initHero3D }) =>
           initHero3D({
             canvas,
@@ -80,17 +74,41 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
             onReady: () => hero.classList.add('is-3d'),
           }),
         );
-      };
-      events.forEach((e) => window.addEventListener(e, boot, { passive: true, once: true }));
+      });
     }
   }
 </script>
 
 <style>
   .hero {
-    padding-top: clamp(48px, 7svh, 88px);
-    padding-bottom: clamp(56px, 8vw, 112px);
-    background: var(--white);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--abyss);
+    margin-top: calc(var(--nav-h) * -1);
+    padding-top: calc(var(--nav-h) + clamp(28px, 4.5svh, 56px));
+    padding-bottom: 0;
+  }
+
+  /* Faisceau lumineux diagonal discret (inspiration studio sombre Resend) */
+  .hero-beam {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(122deg, transparent 28%, var(--abyss-beam) 48%, var(--abyss-rim) 55%, transparent 72%),
+      radial-gradient(ellipse 58% 68% at 76% 48%, var(--abyss-rim), transparent 72%);
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-items: center;
+    gap: clamp(28px, 4vw, 48px);
+    min-height: clamp(500px, calc(90svh - var(--nav-h)), 740px);
+    padding-bottom: clamp(28px, 4svh, 48px);
   }
 
   .hero-copy {
@@ -98,69 +116,36 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     flex-direction: column;
     align-items: center;
     text-align: center;
+    min-width: 0;
   }
 
   .hero-title {
-    max-width: 15ch;
+    max-width: 13ch;
+    color: var(--white);
   }
 
   .hero-sub {
     margin-top: 20px;
-    max-width: 44ch;
+    max-width: 42ch;
+    color: var(--ink-on-dark-muted);
   }
 
   .hero-actions {
-    margin-top: 28px;
+    margin-top: 32px;
+    justify-content: center;
   }
 
-  /* Scène monolithique Keynote : déjà visible dans le premier écran, s'élargit au défilement */
-  .hero-showcase-wrap {
-    margin-top: clamp(36px, 5vw, 56px);
-  }
-
-  .hero-stage-card {
+  .hero-visual {
     position: relative;
-    isolation: isolate;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    min-height: clamp(280px, 42svh, 460px);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    box-shadow: var(--shadow-stage);
-    transform-origin: center top;
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
-      .hero-stage-card {
-        animation: stage-bloom linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 42%;
-      }
-      @keyframes stage-bloom {
-        from {
-          transform: scale(0.955);
-          border-radius: 36px;
-        }
-        to {
-          transform: scale(1);
-          border-radius: var(--radius-lg);
-        }
-      }
-    }
-  }
-
-  .hero-art {
-    position: absolute;
-    inset: 0 0 72px 0;
-    z-index: 0;
-    pointer-events: none;
+    width: 100%;
+    height: clamp(320px, 48svh, 540px);
+    min-width: 0;
   }
 
   .hero-stage {
     position: absolute;
-    inset: 12% 8%;
+    inset: 4%;
+    pointer-events: none;
   }
 
   .hero-canvas {
@@ -169,7 +154,12 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity 0.9s var(--ease);
+    cursor: grab;
+    touch-action: pan-y;
+    transition: opacity 0.7s var(--ease);
+  }
+  .hero-canvas.is-grabbing {
+    cursor: grabbing;
   }
 
   .hero-fallback {
@@ -178,29 +168,31 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.5s var(--ease);
+    transition: opacity 0.55s var(--ease);
   }
 
   .hero-symbol {
     height: 100%;
-    max-height: 280px;
+    max-height: 290px;
     width: auto;
     overflow: visible;
   }
 
   .hero-symbol path {
-    fill: var(--sky);
-    animation: assemble 1s var(--ease) both;
-    animation-delay: calc(0.12s + var(--i) * 0.08s);
+    fill: var(--abyss-surface);
+    stroke: var(--sky);
+    stroke-width: 2;
+    animation: assemble 0.9s var(--ease) both;
+    animation-delay: calc(0.1s + var(--i) * 0.08s);
   }
   .hero-symbol path:nth-child(1) {
-    --from: translate3d(28px, -32px, 0);
+    --from: translate3d(24px, -28px, 0);
   }
   .hero-symbol path:nth-child(2) {
-    --from: translate3d(-32px, 12px, 0);
+    --from: translate3d(-28px, 12px, 0);
   }
   .hero-symbol path:nth-child(3) {
-    --from: translate3d(20px, 32px, 0);
+    --from: translate3d(18px, 28px, 0);
   }
   @keyframes assemble {
     from {
@@ -216,7 +208,24 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     opacity: 0;
   }
 
-  /* Barre discrète des 6 disciplines au pied de la scène (sur une seule ligne sur desktop) */
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 64px);
+    }
+    .hero-copy {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .hero-actions {
+      justify-content: flex-start;
+    }
+    .hero-visual {
+      height: clamp(440px, 60svh, 580px);
+    }
+  }
+
+  /* Barre discrète des 6 disciplines au pied du hero */
   .hero-dock {
     position: relative;
     z-index: 2;
@@ -224,7 +233,7 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     max-width: 100%;
     min-width: 0;
     border-top: 1px solid var(--line-on-dark);
-    padding: 12px 24px;
+    padding: 14px 0;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -238,11 +247,18 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px 20px;
+    gap: 8px 24px;
     flex-wrap: nowrap;
     width: max-content;
     margin-inline: auto;
   }
+  @media (min-width: 1024px) {
+    .hero-dock ul {
+      justify-content: flex-start;
+      margin-inline: 0;
+    }
+  }
+
   .hero-dock a {
     display: inline-flex;
     align-items: center;

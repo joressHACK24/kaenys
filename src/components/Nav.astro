@@ -18,8 +18,9 @@ const links: { key: RouteKey; label: string }[] = [
   { key: 'contact', label: t('nav.contact') },
 ];
 const other = otherLang(lang);
+const isHome = current === 'home';
 ---
-<header class="nav" data-nav>
+<header class={`nav${isHome ? ' is-dark' : ''}`} data-nav data-dark-hero={isHome ? 'true' : undefined}>
   <div class="nav-inner container">
     <a href={routes.home[lang]} class="nav-logo" aria-label="Kaenys, accueil">
       <Logo tone="dark" />
@@ -96,6 +97,20 @@ const other = otherLang(lang);
   window.matchMedia('(min-width: 960px)').addEventListener('change', (e) => {
     if (e.matches) setOpen(false);
   });
+
+  if (nav.dataset.darkHero === 'true') {
+    const heroEl = document.querySelector<HTMLElement>('[data-hero]');
+    if (heroEl) {
+      const updateNavTheme = () => {
+        if (nav.classList.contains('is-open')) return;
+        const rect = heroEl.getBoundingClientRect();
+        nav.classList.toggle('is-dark', rect.bottom > 64);
+      };
+      window.addEventListener('scroll', updateNavTheme, { passive: true });
+      window.addEventListener('resize', updateNavTheme, { passive: true });
+      updateNavTheme();
+    }
+  }
 </script>
 
 <style>
@@ -115,6 +130,38 @@ const other = otherLang(lang);
     background: var(--white);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  .nav.is-dark:not(.is-open) {
+    background: var(--surface-nav-abyss);
+    border-bottom-color: var(--line-on-dark);
+    color: var(--white);
+  }
+  .nav.is-dark:not(.is-open) :global(.logo path:first-child) {
+    fill: var(--sky);
+    stroke: none;
+  }
+  .nav.is-dark:not(.is-open) :global(.logo path:last-child) {
+    fill: var(--white);
+  }
+  .nav.is-dark:not(.is-open) .nav-links a,
+  .nav.is-dark:not(.is-open) .nav-lang {
+    color: var(--ink-on-dark-muted);
+  }
+  .nav.is-dark:not(.is-open) .nav-links a:hover,
+  .nav.is-dark:not(.is-open) .nav-links a[aria-current='page'],
+  .nav.is-dark:not(.is-open) .nav-lang:hover {
+    color: var(--white);
+  }
+  .nav.is-dark:not(.is-open) .nav-cta {
+    background: var(--white);
+    color: var(--night);
+  }
+  .nav.is-dark:not(.is-open) .nav-cta:hover {
+    background: var(--sky);
+  }
+  .nav.is-dark:not(.is-open) .bars span {
+    background: var(--white);
   }
 
   .nav-inner {
