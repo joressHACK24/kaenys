@@ -3,7 +3,7 @@
 //
 // Variables d'environnement (Cloudflare Pages > Paramètres > Variables) :
 //   RESEND_API_KEY  clé API Resend (secret)
-//   MAIL_FROM       expéditeur vérifié, ex. "Kaenys <site@kaenys.com>"
+//   MAIL_FROM       expéditeur vérifié, ex. "Kaenys <contact@kaenys.com>"
 //   MAIL_TO         destinataire, par défaut contact@kaenys.com
 
 interface Env {
@@ -84,7 +84,7 @@ export async function onRequestPost({ request, env }: Ctx) {
   }
 
   if (!env.RESEND_API_KEY) return json(500, { ok: false, error: 'not_configured' });
-  const from = env.MAIL_FROM || 'Kaenys <site@kaenys.com>';
+  const from = env.MAIL_FROM || 'Kaenys <contact@kaenys.com>';
   const to = env.MAIL_TO || 'contact@kaenys.com';
   const serviceLabel = SERVICES[data.service]?.fr ?? data.service;
 
