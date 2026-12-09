@@ -22,7 +22,12 @@ export interface ReadyPack {
   fcfa: number;
   eur: number;
   service: Service['id'];
+  /** Restreint l'affichage à une zone tarifaire précise (ex. fêtes camerounaises). */
+  zoneOnly?: 'africa' | 'europe';
 }
+
+/** Les packs clés en main disparaissent automatiquement du site dès le 1er janvier 2027. */
+export const READY_PACKS_EXPIRES_AT = '2027-01-01T00:00:00Z';
 
 export const plans: Plan[] = [
   {
@@ -119,11 +124,12 @@ export const readyPacks: ReadyPack[] = [
     service: 'video',
   },
   {
-    name: { fr: 'Packs 8 mars & 20 mai', en: 'Special Events Pack' },
+    name: { fr: 'Packs 8 mars & 20 mai', en: 'March 8 & May 20 Packs' },
     detail: { fr: '1 visuel + 1 vidéo dédiée (chacun)', en: '1 visual + 1 dedicated video (each)' },
     fcfa: 30000,
     eur: 90,
     service: 'design',
+    zoneOnly: 'africa',
   },
 ];
 

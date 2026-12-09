@@ -106,9 +106,9 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     z-index: 1;
     display: grid;
     align-items: center;
-    gap: clamp(28px, 4vw, 48px);
-    min-height: clamp(500px, calc(90svh - var(--nav-h)), 740px);
-    padding-bottom: clamp(28px, 4svh, 48px);
+    gap: clamp(16px, 3vw, 48px);
+    min-height: clamp(460px, calc(84svh - var(--nav-h)), 740px);
+    padding-bottom: clamp(24px, 4svh, 48px);
   }
 
   .hero-copy {
@@ -125,20 +125,21 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
   }
 
   .hero-sub {
-    margin-top: 20px;
+    margin-top: 16px;
     max-width: 42ch;
     color: var(--ink-on-dark-muted);
   }
 
   .hero-actions {
-    margin-top: 32px;
+    margin-top: 24px;
     justify-content: center;
   }
 
   .hero-visual {
     position: relative;
+    order: -1;
     width: 100%;
-    height: clamp(320px, 48svh, 540px);
+    height: clamp(248px, 36svh, 330px);
     min-width: 0;
   }
 
@@ -217,15 +218,20 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
       align-items: flex-start;
       text-align: left;
     }
+    .hero-sub {
+      margin-top: 20px;
+    }
     .hero-actions {
+      margin-top: 32px;
       justify-content: flex-start;
     }
     .hero-visual {
+      order: 0;
       height: clamp(440px, 60svh, 580px);
     }
   }
 
-  /* Barre discrète des 6 disciplines au pied du hero */
+  /* Barre des 6 disciplines : grille 2 colonnes élégante sur mobile, ligne unique sur desktop */
   .hero-dock {
     position: relative;
     z-index: 2;
@@ -233,44 +239,68 @@ const disciplines = services.map((s) => ({ label: s.title[lang], href: servicePa
     max-width: 100%;
     min-width: 0;
     border-top: 1px solid var(--line-on-dark);
-    padding: 14px 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .hero-dock::-webkit-scrollbar {
-    display: none;
+    padding: 18px 0 28px;
   }
   .hero-dock ul {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hero-dock a {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px 16px;
-    flex-wrap: nowrap;
-    width: max-content;
-    margin-inline: auto;
-  }
-  @media (min-width: 1024px) {
-    .hero-dock ul {
-      justify-content: flex-start;
-      margin-inline: 0;
-    }
-  }
-
-  .hero-dock a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
+    text-align: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-card-dark);
+    border: 1px solid var(--line-on-dark);
     font-size: 0.78125rem;
     font-weight: 400;
+    line-height: 1.25;
     color: var(--ink-on-dark-muted);
     text-decoration: none;
-    white-space: nowrap;
-    transition: color 0.2s var(--ease);
+    transition: color 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
   }
   .hero-dock a:hover {
     color: var(--white);
+    background: var(--surface-card-dark-hover);
+    border-color: var(--line-on-dark-strong);
+  }
+
+  @media (min-width: 900px) {
+    .hero-dock {
+      padding: 14px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hero-dock::-webkit-scrollbar {
+      display: none;
+    }
+    .hero-dock ul {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px 16px;
+      flex-wrap: nowrap;
+      width: max-content;
+    }
+    .hero-dock a {
+      display: inline-flex;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
+      white-space: nowrap;
+    }
+    .hero-dock a:hover {
+      background: transparent;
+      border-color: transparent;
+    }
   }
 </style>

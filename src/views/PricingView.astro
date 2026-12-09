@@ -4,13 +4,14 @@ import PageHeader from '../components/PageHeader.astro';
 import PricingMotionStage from '../components/PricingMotionStage.astro';
 import Icon from '../components/Icon.astro';
 import CTA from '../components/CTA.astro';
-import { plans, readyPacks, formatFCFA, formatEUR } from '../data/pricing';
+import { plans, readyPacks, formatFCFA, formatEUR, READY_PACKS_EXPIRES_AT } from '../data/pricing';
 import { serviceById, servicePath } from '../data/services';
 import { routes, useT, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
+const showReadyPacks = Date.now() < Date.parse(READY_PACKS_EXPIRES_AT);
 
 const copy = {
   fr: {
@@ -82,34 +83,36 @@ const seo = {
         })}
       </ul>
 
-      <div class="packs-block" data-reveal>
-        <div class="packs-head">
-          <h2 class="t-2">{copy.packsTitle}</h2>
-          <p class="lead">{copy.packsLead}</p>
+      {showReadyPacks && (
+        <div class="packs-block" data-reveal data-expires-at={READY_PACKS_EXPIRES_AT}>
+          <div class="packs-head">
+            <h2 class="t-2">{copy.packsTitle}</h2>
+            <p class="lead">{copy.packsLead}</p>
+          </div>
+          <ul class="packs-list">
+            {readyPacks.map((pack) => (
+              <li class="pack-row" data-zone-only={pack.zoneOnly}>
+                <div class="pack-info">
+                  <span class="pack-name">{pack.name[lang]}</span>
+                  <span class="small muted">{pack.detail[lang]}</span>
+                </div>
+                <div class="pack-end">
+                  <span
+                    class="pack-price display"
+                    data-price-fcfa={formatFCFA(pack.fcfa, lang)}
+                    data-price-eur={formatEUR(pack.eur, lang)}
+                  >
+                    {formatFCFA(pack.fcfa, lang)}
+                  </span>
+                  <a class="link-arrow pack-link" href={`${routes.contact[lang]}?service=${pack.service}`}>
+                    {copy.packCta} <Icon name="chevron" size={14} />
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul class="packs-list">
-          {readyPacks.map((pack) => (
-            <li class="pack-row">
-              <div class="pack-info">
-                <span class="pack-name">{pack.name[lang]}</span>
-                <span class="small muted">{pack.detail[lang]}</span>
-              </div>
-              <div class="pack-end">
-                <span
-                  class="pack-price display"
-                  data-price-fcfa={formatFCFA(pack.fcfa, lang)}
-                  data-price-eur={formatEUR(pack.eur, lang)}
-                >
-                  {formatFCFA(pack.fcfa, lang)}
-                </span>
-                <a class="link-arrow pack-link" href={`${routes.contact[lang]}?service=${pack.service}`}>
-                  {copy.packCta} <Icon name="chevron" size={14} />
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+      )}
 
       <p class="note muted small" data-reveal data-zone-text-af={copy.noteAf} data-zone-text-eu={copy.noteEu}>
         {copy.noteAf}
@@ -293,7 +296,22 @@ const seo = {
   .pack-end {
     display: flex;
     align-items: center;
-    gap: 24px;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+  }
+  @media (min-width: 600px) {
+    .pack-end {
+      width: auto;
+      justify-content: flex-end;
+      gap: 24px;
+    }
+  }
+  .packs-block[hidden],
+  .pack-row[hidden],
+  :global(html[data-zone='europe']) .pack-row[data-zone-only='africa'],
+  :global(html[data-zone='africa']) .pack-row[data-zone-only='europe'] {
+    display: none;
   }
   .pack-price {
     font-size: 1.125rem;
